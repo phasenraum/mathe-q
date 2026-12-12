@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<!-- §1 Kopf -->
+<!-- Startseite Mathematik Q-Phase · Stand 12.12.2026
+     Zweck: Eingangsseite für alle online gestellten Lerntools und Erklärvideos des Kurses.
+     Aufbau: Übersicht mit vier Semesterfeldern (12.1 bis 13.2); jedes Feld öffnet die Semesteransicht in derselben Datei (Adresse mit #13.2 usw.).
+     Zielgerät: iPad und PC der Schülerinnen und Schüler, auch digitale Tafel.
+     Links: Im Netz gelten die Angaben „online“ (nur dort veröffentlichte Lerntools), sonst die Angaben „href“. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Mathematik Q-Phase · Lerntools</title>
+<!-- Inhaltsverzeichnis
+§1 Kopf
+§2 Stil
+§2.1 Farben und Grundlagen
+§2.2 Karopapier und Lichtkegel
+§2.3 Seitenkopf und Graph
+§2.4 Themenbereiche und Kacheln
+§3 Oberfläche
+§3.1 Übersicht mit vier Semesterfeldern
+§3.2 Semesteransicht mit Graph
+§4 Daten (BEREICHE)
+§5 Logik
+§5.1 Kacheln und Minigraphen (vektorgraph, histogramm, minigraph, felderBauen, kachelnBauen)
+§5.2 Graph im Seitenkopf (PLOTS, pfad, plotAufbauen, plotZeigen, einrasten)
+§5.6 Graph Exponentialfunktion (PLOTS.exp)
+§5.7 Graph Binomialverteilung (PLOTS.binomial)
+§5.8 Graph ganzrationale Funktion (PLOTS.polynom)
+§5.10 Graph Galtonbrett (PLOTS.galton)
+§5.11 Graph Schrägbild (PLOTS.schraeg)
+§5.3 Lichtkegel (eingabe, schleife)
+§5.4 Farbschema (farbschemaEinrichten)
+§5.5 Ansichten (ansichtZeigen)
+§5.9 START
+-->
+<script>
+try {
+  const gespeichert = localStorage.getItem('mathe-q-start-theme');
+  if (gespeichert === 'light' || gespeichert === 'dark') document.documentElement.dataset.theme = gespeichert;
+} catch { /* Ohne Browserspeicher gilt das Farbschema des Geräts. */ }
+</script>
+<style>
+/* §2 Stil */
+/* §2.1 Farben und Grundlagen */
+:root{
+  --bg:#F4F5F1; --surface:rgba(255,255,255,.86); --surface-leer:rgba(255,255,255,.45); --ink:#1A2229; --muted:rgba(26,34,41,.74); --line:rgba(26,34,41,.20);
+  --primary:#17616A; --primary-soft:rgba(23,97,106,.12); --curve:#17808A; --tag:#6A4C9C; --tag-soft:rgba(106,76,156,.10); --warm:#B34E00;
+  --karo-linie:rgba(26,34,41,.085); --licht-linie:rgba(23,97,106,.72); --licht-fein:rgba(23,97,106,.20); --licht-schein:rgba(23,97,106,.14);
+  --schatten:rgba(26,34,41,.18);
+  --karo:28px; --gx:0px; --mx:70vw; --my:30vh;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B0F11; --surface:rgba(26,33,38,.80); --surface-leer:rgba(26,33,38,.45); --ink:#E6EAE4; --muted:rgba(230,234,228,.74); --line:rgba(230,234,228,.18);
+    --primary:#5FB8BF; --primary-soft:rgba(95,184,191,.16); --curve:#71C8CB; --tag:#CDBDF2; --tag-soft:rgba(205,189,242,.12); --warm:#F0883E;
+    --karo-linie:rgba(230,234,228,.075); --licht-linie:rgba(113,200,203,.62); --licht-fein:rgba(113,200,203,.15); --licht-schein:rgba(113,200,203,.16);
+    --schatten:rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+    --bg:#0B0F11; --surface:rgba(26,33,38,.80); --surface-leer:rgba(26,33,38,.45); --ink:#E6EAE4; --muted:rgba(230,234,228,.74); --line:rgba(230,234,228,.18);
+    --primary:#5FB8BF; --primary-soft:rgba(95,184,191,.16); --curve:#71C8CB; --tag:#CDBDF2; --tag-soft:rgba(205,189,242,.12); --warm:#F0883E;
+    --karo-linie:rgba(230,234,228,.075); --licht-linie:rgba(113,200,203,.62); --licht-fein:rgba(113,200,203,.15); --licht-schein:rgba(113,200,203,.16);
+    --schatten:rgba(0,0,0,.45);
+    color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;position:relative;min-height:100vh;background:var(--bg);color:var(--ink);overflow-x:hidden;
+  font:18px/1.5 "Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,figure{margin:0}
+h1,h2,h3{font-family:Manrope,"Segoe UI",system-ui,sans-serif}
+a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wrap{position:relative;z-index:1;width:min(1120px,calc(100% - 56px));margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--tag);outline-offset:3px}
+
+/* §2.2 Karopapier und Lichtkegel */
+.karo,.karo-licht{position:absolute;inset:0;pointer-events:none;z-index:0}
+.karo{
+  background-image:linear-gradient(to right,var(--karo-linie) 1px,transparent 1px),linear-gradient(to bottom,var(--karo-linie) 1px,transparent 1px);
+  background-size:var(--karo) var(--karo);background-position:var(--gx) 0}
+.karo-licht{
+  --r:260px;
+  background-image:
+    radial-gradient(circle at var(--mx) var(--my),var(--licht-schein),transparent var(--r)),
+    linear-gradient(to right,var(--licht-linie) 1px,transparent 1px),linear-gradient(to bottom,var(--licht-linie) 1px,transparent 1px),
+    linear-gradient(to right,var(--licht-fein) 1px,transparent 1px),linear-gradient(to bottom,var(--licht-fein) 1px,transparent 1px);
+  background-size:auto,var(--karo) var(--karo),var(--karo) var(--karo),7px 7px,7px 7px;
+  background-position:0 0,var(--gx) 0,var(--gx) 0,var(--gx) 0,var(--gx) 0;
+  -webkit-mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0,rgba(0,0,0,.55) 45%,transparent 100%);
+  mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 0,rgba(0,0,0,.55) 45%,transparent 100%)}
+
+/* §2.3 Seitenkopf und Graph */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:48px;padding:80px 0 44px}
+.leiste{height:0;z-index:2}
+.theme{position:absolute;top:14px;right:0;display:grid;place-items:center;width:48px;height:48px;padding:0;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:50%;cursor:pointer}
+.theme svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.kurs{color:var(--tag);font-size:1rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+h1{margin-top:10px;font-size:clamp(2.6rem,7vw,4.9rem);font-weight:700;line-height:1.02;letter-spacing:-.045em}
+h1 em{font-style:normal;color:var(--curve)}
+#semester h1{font-size:clamp(2rem,5.2vw,3.5rem);line-height:1.08}
+.zurueck{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-bottom:16px;padding:0 18px 0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600}
+.zurueck::before{content:"←";font-size:1.15em;line-height:1}
+.intro{margin-top:18px;max-width:34ch;color:var(--muted);font-size:1.22rem;line-height:1.45}
+.plot svg{display:block;width:392px;height:252px;overflow:visible}
+.achse{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.plot text{fill:var(--muted);font:16px "Segoe UI",system-ui,sans-serif}
+.kurve{fill:none;stroke:var(--curve);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.tangente{stroke:var(--warm);stroke-width:2.5;stroke-linecap:round}
+.punkt{fill:var(--bg);stroke:var(--warm);stroke-width:3}
+.werte{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px;font-size:1.1rem}
+.werte b{font-weight:600;color:var(--warm)}
+.werte i,.hinweis i{font-family:"STIX Two Text","Cambria Math",Cambria,serif;font-size:1.08em;padding-inline:.07em}
+.formel{white-space:nowrap}
+.plot .balken{fill:var(--curve)}
+.mu{stroke:var(--warm);stroke-width:2.5;stroke-dasharray:6 5}
+.plot .mu-t,.plot .t-f{fill:var(--warm);font-weight:600}
+.plot .t-f{fill:var(--curve);font-style:italic}
+.plot .t-abl{fill:var(--tag);font-weight:600;font-style:italic}
+.plot .mitte{text-anchor:middle}.plot .rechts{text-anchor:end}
+.abl{fill:none;stroke:var(--tag);stroke-width:2.5;stroke-dasharray:7 6;stroke-linecap:round}
+.punkt-abl{fill:var(--bg);stroke:var(--tag);stroke-width:3}
+.lot{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 5}
+.zug{fill:none;stroke:var(--warm);stroke-width:2.5;stroke-dasharray:6 5;stroke-linejoin:round;stroke-linecap:round}
+.kugel{fill:var(--curve)}.kugel-f{fill:var(--warm)}.nagel{fill:var(--muted)}
+.fach{stroke:var(--ink);stroke-width:1.5;opacity:.4}
+.plot-wahl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.plot-wahl button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.plot-wahl button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--bg)}
+.hinweis{margin-top:6px;max-width:392px;color:var(--muted);font-size:1rem;line-height:1.4}
+@keyframes zeichnen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.kurve{stroke-dasharray:1;animation:zeichnen 1.5s ease-out both}
+
+/* §2.4 Themenbereiche und Kacheln */
+main{padding-bottom:28px}
+.bereich{padding:26px 0 10px}
+.bereich-kopf{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;margin-bottom:18px}
+.bereich-kopf span{color:var(--tag);font-family:Manrope,"Segoe UI",system-ui,sans-serif;font-size:clamp(1.5rem,3vw,2rem);font-weight:700;line-height:1.2}
+h2{font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.025em;line-height:1.2}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;padding:0;list-style:none}
+.kachel{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  transition:border-color .2s,transform .2s,box-shadow .2s}
+.k-link{flex:1;display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 16px;align-content:start;padding:18px 18px 16px;color:inherit;text-decoration:none;border-radius:16px}
+.mini{grid-row:1/3;width:104px;height:74px;margin-top:4px}
+.mini .achse{stroke-width:1.5;opacity:.55}
+.mini .kurve{stroke-width:3;animation-delay:calc(var(--i)*.12s + .3s)}
+.mini .extra{fill:none;stroke:var(--tag);stroke-width:1.6;stroke-dasharray:4 4}
+.mini .extra-voll{stroke:var(--warm);stroke-width:2.2;stroke-dasharray:none;stroke-linecap:round}
+.mini .flaeche{fill:var(--tag);opacity:.34;stroke:none}
+.mini .marke{fill:var(--bg);stroke:var(--warm);stroke-width:2.2}
+.nr{color:var(--muted);font-size:1rem;font-weight:600;letter-spacing:.06em}
+.kachel h3{grid-column:2;font-size:1.2rem;line-height:1.26;letter-spacing:-.015em}
+.kachel p{grid-column:1/-1;margin-top:8px;color:var(--muted);font-size:1.03rem;line-height:1.42}
+.k-status{grid-column:1/-1;justify-self:start;margin-top:10px;min-height:40px;display:inline-flex;align-items:center;padding:0 18px;border-radius:10px;
+  background:var(--primary-soft);color:var(--primary);font-weight:600}
+.k-videos{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 16px}
+.k-videos a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;color:var(--tag);text-decoration:none;font-size:1rem}
+.k-videos a::before{content:"";border-left:10px solid currentColor;border-block:6px solid transparent}
+.kachel.folgt{background:var(--surface-leer);border-style:dashed}
+.kachel.folgt .mini,.kachel.folgt h3{opacity:.6}
+.kachel.folgt .k-status{background:none;padding:0;color:var(--muted);font-weight:400}
+.felder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:0;list-style:none}
+.feld{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 20px;min-height:176px;height:100%;padding:24px 26px;background:var(--surface);border:1px solid var(--line);border-radius:20px;
+  color:inherit;text-decoration:none;transition:border-color .2s,transform .2s,box-shadow .2s}
+.f-nr{display:block;color:var(--tag);font:700 2.7rem/1 Manrope,"Segoe UI",system-ui,sans-serif;letter-spacing:-.03em}
+.feld h2{margin-top:8px}
+.feld p{margin-top:6px;color:var(--muted)}
+.feld>div{grid-column:1;grid-row:1;min-width:0}
+.feld .mini{grid-column:2;grid-row:1;width:168px;height:120px;margin:0}
+.mini .balken{fill:var(--curve)}
+.leer{padding:18px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);background:var(--surface-leer)}
+footer{padding:8px 0 22px;color:var(--muted);font-size:.95rem}
+@media(hover:hover){
+  .theme:hover{border-color:var(--primary);color:var(--primary)}
+  .zurueck:hover{border-color:var(--primary);color:var(--primary)}
+  .feld:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:0 10px 30px var(--schatten),0 0 0 1px var(--primary)}
+  .feld:hover .mini .kurve{animation:zeichnen-neu .9s ease-out}
+  .kachel:not(.folgt):hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:0 10px 30px var(--schatten),0 0 0 1px var(--primary)}
+  .kachel:not(.folgt):hover .k-status{background:var(--primary);color:var(--bg)}
+  .kachel:not(.folgt):hover .mini .kurve{animation:zeichnen-neu .9s ease-out}
+  .k-videos a:hover{border-color:var(--tag);background:var(--tag-soft)}
+}
+@keyframes zeichnen-neu{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:26px;padding:34px 0 26px}.kurs{padding-right:60px}.intro{max-width:44ch}}
+@media(max-width:680px){.felder{grid-template-columns:1fr}.feld{min-height:0}.feld .mini{width:104px;height:74px}}
+@media(max-width:470px){.wrap{width:calc(100% - 32px)}.plot{display:none}}
+@media(prefers-reduced-motion:reduce){.kurve,.mini .kurve{animation:none!important}.kachel,.feld{transition:none}}
+</style>
+</head>
+<body>
+<!-- §3 Oberfläche -->
+<div class="karo" aria-hidden="true"></div>
+<div class="karo-licht" id="licht" aria-hidden="true"></div>
+
+<div class="wrap leiste"><button class="theme" id="theme" type="button" aria-label="Farbschema umschalten" hidden></button></div>
+
+<!-- §3.1 Übersicht mit vier Semesterfeldern -->
+<div id="start">
+  <header class="wrap hero">
+    <div>
+      <p class="kurs">Grundkurs · Lerntools und Erklärvideos</p>
+      <h1>Mathematik <em>Q‑Phase</em></h1>
+      <p class="intro">Wählen Sie Ihr Semester.</p>
+    </div>
+  </header>
+  <main class="wrap"><nav aria-label="Semester"><ul class="felder" id="felder" role="list"></ul></nav></main>
+</div>
+
+<!-- §3.2 Semesteransicht mit Graph -->
+<div id="semester" hidden>
+  <header class="wrap hero">
+    <div>
+      <a class="zurueck" href="#">Übersicht</a>
+      <p class="kurs">Mathematik Q‑Phase · Semester <span id="sem-nr"></span></p>
+      <h1 id="sem-titel"></h1>
+      <p class="intro" id="sem-intro"></p>
+    </div>
+    <figure class="plot" id="plot-figur">
+      <svg id="plot" viewBox="0 0 392 252" aria-hidden="true"></svg>
+      <div class="plot-wahl" id="plot-wahl" role="group" aria-label="Darstellung wählen" hidden></div>
+      <p class="werte" id="werte" aria-hidden="true"></p>
+      <p class="hinweis" id="hinweis"></p>
+    </figure>
+  </header>
+  <main class="wrap" id="bereiche"></main>
+</div>
+<footer class="wrap">Stand 12.12.2026</footer>
+
+<script>
+// §4 Daten
+// Die vier Semester der Q-Phase in der Reihenfolge der Felder (oben 12.1 und 12.2, unten 13.1 und 13.2).
+// id: Semester und zugleich Adresse (#13.2). motiv: Minigraph im Feld. plot: Graph im Seitenkopf (exp, binomial, galton, polynom, schraeg); mehrere als Liste ergeben Umschaltknöpfe.
+// tools: Lerntools in Unterrichtsreihenfolge. online: Adresse im Netz; href: Adresse bei lokaler Nutzung.
+// Fehlt die passende Angabe, erscheint die Kachel als „folgt“. Nach dem Hochladen eines Lerntools hier „online“ ergänzen.
+// graph/motiv: vektor, histogramm, polynom, schwelle, tangente, schranke, maximum, flaeche. &shy; = mögliche Trennstelle.
+const BEREICHE = [
+  {id: '12.1', titel: 'Stochastik', motiv: 'histogramm', plot: ['binomial', 'galton'], tools: []},
+  {id: '12.2', titel: 'Analysis', motiv: 'polynom', plot: 'polynom', tools: []},
+  {id: '13.1', titel: 'Analytische Geometrie', motiv: 'vektor', plot: 'schraeg', tools: [
+    {titel: 'Vektoren im Kopf', graph: 'vektor',
+     text: 'Grundlagen der Vektorrechnung im Kopf üben: Punkte im Raum, Betrag, Addition, Vervielfachen, Kollinearität und Skalarprodukt.',
+     href: '13.1%20analytische%20geometrie/100%20vektoren-im-kopf/vektoren-im-kopf.html'}
+  ]},
+  {id: '13.2', titel: 'Exponential&shy;funktionen', motiv: 'tangente', plot: 'exp', tools: [
+    {titel: 'Wie wächst ein Bestand – und wann erreicht er einen Wert?', graph: 'schwelle',
+     text: 'Modell aus zwei Messwerten bestimmen, Schwellenzeiten, Verdopplungs- und Halbwertszeiten mit dem Logarithmus berechnen.',
+     href: '13.2%20exponentialfunktionen/100%20exponentielle-bestaende/bestaende-und-schwellenzeiten.html',
+     online: 'analysis/bestaende-und-schwellenzeiten.html'},
+    {titel: 'Wie schnell ändert sich der Bestand gerade?', graph: 'tangente',
+     text: 'Mittlere und momentane Änderungsraten mit Sekante und Tangente vergleichen, Exponentialfunktionen ableiten.',
+     href: '13.2%20exponentialfunktionen/110%20aenderungsraten/aenderungsraten.html',
+     online: 'analysis/aenderungsraten.html',
+     videos: [
+       {titel: 'Erklärvideo Änderungsraten', href: '13.2%20exponentialfunktionen/110%20aenderungsraten/erklaervideo-aenderungsraten.html', online: 'analysis/erklaervideo-aenderungsraten.html'},
+       {titel: 'Erklärvideo Ultraschall', href: '13.2%20exponentialfunktionen/110%20aenderungsraten/erklaervideo-ultraschall.html', online: 'analysis/erklaervideo-ultraschall.html'}]},
+    {titel: 'Wird der Speicher jemals ganz voll?', graph: 'schranke',
+     text: 'Begrenztes Wachstum: untersuchen, wie sich der Abstand zur Schranke verändert.',
+     href: '13.2%20exponentialfunktionen/120%20begrenztes-wachstum/begrenztes-wachstum.html'},
+    {titel: 'Wann ist der Zufluss am größten?', graph: 'maximum',
+     text: 'Produktregel anwenden und das Maximum im Beobachtungszeitraum finden.',
+     href: '13.2%20exponentialfunktionen/130%20verknuepfte-e-funktionen/verknuepfte-e-funktionen.html'},
+    {titel: 'Wie viel kommt insgesamt zusammen?', graph: 'flaeche',
+     text: 'Mit Integralen Gesamtmengen, Bestände und Flächeninhalte bestimmen.',
+     href: '13.2%20exponentialfunktionen/140%20integrale-e-funktionen/integrale-e-funktionen.html'}
+  ]}
+];
+
+// §5 Logik
+const $ = id => document.getElementById(id);
+const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KARO = 28;
+// Im Netz (GitHub Pages) zählen nur die Angaben „online“, sonst „href“.
+const IM_NETZ = location.hostname.endsWith('github.io');
+const ziel = t => IM_NETZ ? t.online : t.href;
+
+// §5.1 Kacheln und Minigraphen
+const MINI = {
+  schwelle: {f: x => 1.5 * Math.pow(1.3, x)},
+  tangente: {f: x => Math.exp(0.33 * x)},
+  schranke: {f: x => 7 * (1 - Math.exp(-0.6 * x))},
+  maximum:  {f: x => 7 * x * Math.exp(1 - x)},
+  flaeche:  {f: x => 1 + 0.35 * Math.exp(0.45 * x)},
+  polynom:  {f: x => 4 + 0.28 * (x - 0.8) * (x - 3) * (x - 5.2)}
+};
+function vektorgraph() {
+  const pfeil = (x1, y1, x2, y2) => { const w = Math.atan2(y2 - y1, x2 - x1), k = (d) => (x2 - 9 * Math.cos(w + d)).toFixed(1) + ' ' + (y2 - 9 * Math.sin(w + d)).toFixed(1);
+    return `M${x1} ${y1} L${x2} ${y2} M${k(0.45)} L${x2} ${y2} L${k(-0.45)}`; };
+  return `<svg class="mini" viewBox="0 0 104 74" aria-hidden="true"><path class="extra extra-voll" d="${pfeil(14, 62, 92, 36)}"/>` +
+    `<path class="kurve" pathLength="1" d="${pfeil(14, 62, 50, 16)} ${pfeil(50, 16, 92, 36)}"/></svg>`;
+}
+function histogramm() {
+  const h = [1, 8, 28, 56, 70, 56, 28, 8, 1];
+  return '<svg class="mini" viewBox="0 0 104 74" aria-hidden="true"><path class="achse" d="M6 68H100"/>' +
+    h.map((v, i) => `<rect class="balken" x="${9 + i * 10}" y="${(67 - v / 70 * 58).toFixed(1)}" width="8" height="${(v / 70 * 58).toFixed(1)}" rx="1"/>`).join('') + '</svg>';
+}
+function minigraph(art) {
+  if (art === 'vektor') return vektorgraph();
+  if (art === 'histogramm') return histogramm();
+  const f = MINI[art].f, X = x => 8 + x * 15.5, Y = y => 68 - y * 7.6, p = (x, y) => X(x).toFixed(1) + ' ' + Y(y).toFixed(1);
+  const kurve = (a, b) => { let d = ''; for (let i = 0; i <= 40; i++) { const x = a + (b - a) * i / 40; d += (i ? ' L' : 'M') + p(x, f(x)); } return d; };
+  let extra = '';
+  if (art === 'schwelle') { const xs = Math.log(5 / 1.5) / Math.log(1.3);
+    extra = `<path class="extra" d="M${p(0, 5)} H${X(xs).toFixed(1)} V${Y(0)}"/><circle class="marke" cx="${X(xs)}" cy="${Y(5)}" r="4"/>`; }
+  if (art === 'tangente') { const x0 = 3.6, m = 0.33 * f(x0);
+    extra = `<path class="extra extra-voll" d="M${p(x0 - 2, f(x0) - 2 * m)} L${p(x0 + 2, f(x0) + 2 * m)}"/><circle class="marke" cx="${X(x0)}" cy="${Y(f(x0))}" r="4"/>`; }
+  if (art === 'polynom') extra = [1.73, 4.27].map(x => `<circle class="marke" cx="${X(x).toFixed(1)}" cy="${Y(f(x)).toFixed(1)}" r="4"/>`).join('');
+  if (art === 'schranke') extra = `<path class="extra" d="M${p(0, 7)} H${X(6)}"/>`;
+  if (art === 'maximum') extra = `<path class="extra" d="M${p(1, 7)} V${Y(0)}"/><circle class="marke" cx="${X(1)}" cy="${Y(7)}" r="4"/>`;
+  if (art === 'flaeche') extra = `<path class="flaeche" d="${kurve(1.5, 4.5)} L${p(4.5, 0)} L${p(1.5, 0)} Z"/>`;
+  return `<svg class="mini" viewBox="0 0 104 74" aria-hidden="true"><path class="achse" d="M8 4V68H102"/>${extra}<path class="kurve" pathLength="1" d="${kurve(0, 6)}"/></svg>`;
+}
+function felderBauen() {
+  $('felder').innerHTML = BEREICHE.map((b, i) => {
+    const n = b.tools.filter(ziel).length;
+    return `<li><a class="feld" href="#${b.id}" style="--i:${i}"><div><span class="f-nr">${b.id}</span><h2>${b.titel}</h2>` +
+      `<p>${n ? n + (n === 1 ? ' Lerntool' : ' Lerntools') : 'Lerntools folgen'}</p></div>${minigraph(b.motiv)}</a></li>`;
+  }).join('');
+}
+function kachelnBauen(b) {
+  const kacheln = b.tools.map((t, n) => {
+    const nr = String(n + 1).padStart(2, '0');
+    const innen = `${minigraph(t.graph)}<span class="nr" aria-hidden="true">${nr}</span><h3><span class="sr">Lerntool ${n + 1}: </span>${t.titel}</h3><p>${t.text}</p>` +
+      `<span class="k-status">${ziel(t) ? 'Öffnen' : 'folgt'}</span>`;
+    const videos = (t.videos || []).filter(ziel).map(v => `<a href="${ziel(v)}">${v.titel}</a>`).join('');
+    return `<li class="kachel${ziel(t) ? '' : ' folgt'}" style="--i:${n}">` +
+      (ziel(t) ? `<a class="k-link" href="${ziel(t)}">${innen}</a>` : `<div class="k-link">${innen}</div>`) +
+      (videos ? `<div class="k-videos">${videos}</div>` : '') + '</li>';
+  }).join('');
+  $('bereiche').innerHTML = '<h2 class="sr">Lerntools</h2>' +
+    (kacheln ? `<ul class="kacheln" role="list">${kacheln}</ul>` : '<p class="leer">Für dieses Semester gibt es noch keine Lerntools.</p>');
+}
+
+// §5.2 Graph im Seitenkopf
+// Jeder Graph in PLOTS liefert svg() (Inhalt der Zeichnung, 392 × 252 px, ein Kästchen = 28 px), werte und hinweis (HTML)
+// und zeigen(anteil): anteil = waagerechte Lage von Maus oder Finger im Fenster, 0 bis 1.
+const PLOTS = {};
+let aktiverPlot = null, letzterAnteil = null;
+const zahl = (v, n = 2) => v.toFixed(n).replace('.', ',').replace('-', '−');
+const setze = (id, werte) => { const e = $(id); for (const k in werte) e.setAttribute(k, werte[k]); };
+const wert = (name, id) => `<span>${name} = <b id="${id}"></b></span>`;
+const BEWEGEN = 'Bewegen Sie Maus oder Finger über die Seite. ';
+// Zeichnet f von a bis b; Punkte außerhalb von [ymin; ymax] werden ausgelassen.
+function pfad(f, a, b, PX, PY, ymin, ymax) {
+  let d = '', offen = false;
+  for (let i = 0; i <= 90; i++) {
+    const x = a + (b - a) * i / 90, y = f(x);
+    if (y < ymin || y > ymax) { offen = false; continue; }
+    d += (offen ? ' L' : ' M') + PX(x).toFixed(1) + ' ' + PY(y).toFixed(1); offen = true;
+  }
+  return d.trim();
+}
+// art: Name eines Graphen oder Liste von Namen; bei einer Liste erscheinen Umschaltknöpfe.
+function plotAufbauen(art, gewaehlt) {
+  const arten = [].concat(art || []), name = arten.includes(gewaehlt) ? gewaehlt : arten[0], wahl = $('plot-wahl');
+  aktiverPlot = PLOTS[name] || null; letzterAnteil = null;
+  $('plot-figur').hidden = !aktiverPlot;
+  if (!aktiverPlot) return;
+  $('plot').innerHTML = aktiverPlot.svg(); $('werte').innerHTML = aktiverPlot.werte; $('hinweis').innerHTML = aktiverPlot.hinweis;
+  wahl.hidden = arten.length < 2;
+  wahl.innerHTML = arten.map(a => `<button type="button" aria-pressed="${a === name}" data-art="${a}">${PLOTS[a].name}</button>`).join('');
+  wahl.onclick = e => { const k = e.target.closest('button'); if (k) plotAufbauen(art, k.dataset.art); };
+}
+function plotZeigen(anteil) {
+  const a = Math.round(Math.min(1, Math.max(0, anteil)) * 500) / 500;
+  if (!aktiverPlot || a === letzterAnteil) return;
+  letzterAnteil = a; aktiverPlot.zeigen(a);
+}
+// Verschiebt Karomuster und Graph so, dass die Achsen genau auf Karolinien liegen.
+function einrasten() {
+  const gx = Math.round(document.documentElement.clientWidth / 2) % KARO;
+  document.documentElement.style.setProperty('--gx', gx + 'px');
+  const svg = $('plot'), mod = v => ((v % KARO) + KARO) % KARO;
+  svg.style.translate = '0 0';
+  const r = svg.getBoundingClientRect();
+  if (!r.width) return;
+  svg.style.translate = -mod(r.left + scrollX - gx) + 'px ' + -mod(r.top + scrollY) + 'px';
+}
+
+// §5.6 Graph Exponentialfunktion
+// x-Achse: 2 Kästchen je Einheit, y-Achse: 1 Kästchen je Einheit. Ursprung bei (280|224).
+PLOTS.exp = (() => {
+  const PX = x => 280 + 56 * x, PY = y => 224 - 28 * y;
+  return {
+    svg: () => '<path class="achse" d="M0 224H392 M384 218l8 6-8 6 M280 252V0 M274 8l6-8 6 8 M336 219v10 M275 196h10"/>' +
+      '<text x="378" y="246">x</text><text x="292" y="14">y</text><text x="331" y="247">1</text><text x="260" y="202">1</text>' +
+      `<path class="kurve" pathLength="1" d="${pfad(Math.exp, -5, 2, PX, PY, 0, 9)}"/><line class="tangente" id="tangente"/><circle class="punkt" id="punkt" r="6"/>`,
+    werte: wert('<i>x</i>', 'w1') + wert('<i>f</i>(<i>x</i>)', 'w2') + wert('<i>f</i>′(<i>x</i>)', 'w3'),
+    hinweis: BEWEGEN + 'Bei <span class="formel"><i>f</i>(<i>x</i>) = e<sup><i>x</i></sup></span> ist die Steigung der Tangente gleich dem Funktionswert.',
+    zeigen(anteil) {
+      const x = Math.round((-3 + anteil * 4.7) * 100) / 100, y = Math.exp(x), dx = 80 / Math.hypot(1, y / 2), dy = -dx * y / 2;
+      setze('tangente', {x1: PX(x) - dx, y1: PY(y) - dy, x2: PX(x) + dx, y2: PY(y) + dy});
+      setze('punkt', {cx: PX(x), cy: PY(y)});
+      $('w1').textContent = zahl(x); $('w2').textContent = zahl(y); $('w3').textContent = zahl(y);
+    }
+  };
+})();
+
+// §5.7 Graph Binomialverteilung
+// n = 10, p folgt der Eingabe (0,10 bis 0,90). Ein Kästchen breit je k, ein Kästchen hoch je 0,05. Ursprung bei (28|224).
+PLOTS.binomial = (() => {
+  const N = 10, BINOM = [1, 10, 45, 120, 210, 252, 210, 120, 45, 10, 1];
+  return {
+    name: 'Binomialverteilung',
+    svg: () => '<path class="achse" d="M28 224H386 M378 218l8 6-8 6 M28 224V0 M22 8l6-8 6 8 M23 168h10 M23 112h10 M23 56h10"/>' +
+      '<text x="372" y="246">k</text><text x="40" y="14">P(X = k)</text>' +
+      [1, 2, 3].map(i => `<text class="rechts" x="18" y="${229 - 56 * i}">0,${i}</text>`).join('') +
+      BINOM.map((b, k) => `<text class="mitte" x="${42 + 28 * k}" y="246">${k}</text><rect class="balken" id="b${k}" x="${31 + 28 * k}" width="22" rx="2"/>`).join('') +
+      '<line class="mu" id="mu" y1="20" y2="224"/><text class="mu-t mitte" id="mu-t" y="14">μ</text>',
+    werte: '<span><i>n</i> = <b>10</b></span>' + wert('<i>p</i>', 'w1') + wert('<i>μ</i>', 'w2'),
+    hinweis: BEWEGEN + 'Bei der Binomialverteilung verschiebt die Trefferwahrscheinlichkeit <i>p</i> den Erwartungswert <span class="formel"><i>μ</i> = <i>n</i> · <i>p</i></span>.',
+    zeigen(anteil) {
+      const p = Math.round((0.1 + anteil * 0.8) * 100) / 100, xm = 42 + 28 * N * p;
+      BINOM.forEach((b, k) => { const h = b * Math.pow(p, k) * Math.pow(1 - p, N - k) * 560; setze('b' + k, {y: 224 - h, height: h}); });
+      setze('mu', {x1: xm, x2: xm}); setze('mu-t', {x: xm});
+      $('w1').textContent = zahl(p); $('w2').textContent = zahl(N * p, 1);
+    }
+  };
+})();
+
+// §5.8 Graph ganzrationale Funktion
+// f(x) = 0,2x⁴ − 1,2x² + 0,4x + 0,8 mit Ableitung f′. 2 Kästchen je Einheit auf beiden Achsen. Ursprung bei (196|140).
+PLOTS.polynom = (() => {
+  const PX = x => 196 + 56 * x, PY = y => 140 - 56 * y;
+  const f = x => 0.2 * x ** 4 - 1.2 * x * x + 0.4 * x + 0.8, f1 = x => 0.8 * x ** 3 - 2.4 * x + 0.4;
+  return {
+    svg: () => '<path class="achse" d="M0 140H392 M384 134l8 6-8 6 M196 252V0 M190 8l6-8 6 8 M252 135v10 M191 84h10"/>' +
+      '<text x="378" y="162">x</text><text x="208" y="14">y</text><text x="247" y="164">1</text><text x="176" y="90">1</text>' +
+      `<path class="abl" d="${pfad(f1, -3, 3, PX, PY, -2, 2.5)}"/><path class="kurve" pathLength="1" d="${pfad(f, -3, 3, PX, PY, -2, 2.5)}"/>` +
+      '<text class="t-f" x="346" y="34">f</text><text class="t-abl" x="284" y="20">f′</text>' +
+      '<line class="lot" id="lot"/><line class="tangente" id="tangente"/><circle class="punkt-abl" id="punkt-abl" r="5"/><circle class="punkt" id="punkt" r="6"/>',
+    werte: wert('<i>x</i>', 'w1') + wert('<i>f</i>(<i>x</i>)', 'w2') + wert('<i>f</i>′(<i>x</i>)', 'w3'),
+    hinweis: BEWEGEN + 'An den Extremstellen von <i>f</i> hat die Ableitung <i>f</i>′ eine Nullstelle.',
+    zeigen(anteil) {
+      const x = Math.round((-2.6 + anteil * 5) * 100) / 100, y = f(x), m = f1(x), dx = 64 / Math.hypot(1, m), dy = -dx * m;
+      const sichtbar = m >= -2 && m <= 2.5 ? 'visible' : 'hidden';
+      setze('tangente', {x1: PX(x) - dx, y1: PY(y) - dy, x2: PX(x) + dx, y2: PY(y) + dy});
+      setze('punkt', {cx: PX(x), cy: PY(y)});
+      setze('punkt-abl', {cx: PX(x), cy: PY(m), visibility: sichtbar});
+      setze('lot', {x1: PX(x), x2: PX(x), y1: PY(y), y2: PY(m), visibility: sichtbar});
+      $('w1').textContent = zahl(x); $('w2').textContent = zahl(y); $('w3').textContent = zahl(m);
+    }
+  };
+})();
+
+// §5.10 Graph Galtonbrett
+// Sechs Nagelreihen, sieben Fächer (je ein Kästchen breit). Jede Kugel fällt an jedem Nagel mit Wahrscheinlichkeit p nach rechts.
+// In den Fächern liegen immer nur die letzten MAX Kugeln, damit sich das Bild an ein neues p anpasst.
+PLOTS.galton = (() => {
+  const N = 6, MAX = 80, SCHRITT = 120, VOLL = 42;
+  let p = 0.5, liste = [], fallend = [], naechste = 0;
+  const wurf = () => Array.from({length: N}, () => Math.random() < p), summe = r => r.filter(Boolean).length;
+  const hoehe = i => 219.5 - Math.floor(i / 3) * 9;
+  function stapelZeichnen() {
+    const z = Array(N + 1).fill(0);
+    $('g-stapel').innerHTML = liste.map(k => { const i = z[k]++; return i < VOLL ? `<circle class="kugel" cx="${103 + 28 * k + (i % 3) * 9}" cy="${hoehe(i)}" r="4"/>` : ''; }).join('');
+  }
+  return {
+    name: 'Galtonbrett',
+    svg() {
+      liste = Array.from({length: RUHIG ? MAX : 30}, () => summe(wurf())); fallend = []; naechste = 0;
+      let h = '<path class="achse" d="M84 224H308"/>';
+      for (let k = 0; k <= N + 1; k++) h += `<line class="fach" x1="${98 + 28 * k}" x2="${98 + 28 * k}" y1="98" y2="224"/>`;
+      for (let k = 0; k <= N; k++) h += `<text class="mitte" x="${112 + 28 * k}" y="246">${k}</text>`;
+      for (let r = 0; r < N; r++) for (let j = 0; j <= r; j++) h += `<circle class="nagel" cx="${196 + 28 * (j - r / 2)}" cy="${14 * r + 14}" r="3"/>`;
+      setTimeout(stapelZeichnen);
+      return h + '<g id="g-stapel"></g><g id="g-fall"></g>';
+    },
+    werte: '<span>Nagelreihen: <b>6</b></span>' + wert('<i>p</i>', 'w1'),
+    hinweis: BEWEGEN + 'An jedem Nagel fällt die Kugel mit der Wahrscheinlichkeit <i>p</i> nach rechts. Die Fächer füllen sich wie bei einer Binomialverteilung.',
+    zeigen(anteil) { p = Math.round((0.2 + anteil * 0.6) * 20) / 20; $('w1').textContent = zahl(p); },
+    tick(jetzt) {
+      if (RUHIG || !$('g-fall')) return;
+      if (jetzt >= naechste) { naechste = jetzt + 260; fallend.push({t0: jetzt, r: wurf()}); }
+      const z = Array(N + 1).fill(0); liste.forEach(k => z[k]++);
+      let neu = false, h = '';
+      fallend = fallend.filter(b => {
+        const s = (jetzt - b.t0) / SCHRITT, k = summe(b.r);
+        if (s >= N + 2) { liste.push(k); if (liste.length > MAX) liste.shift(); neu = true; return false; }
+        const i = Math.min(N, Math.floor(s)), a = Math.min(1, s - i), rechts = n => summe(b.r.slice(0, n));
+        const x0 = 196 + 28 * (rechts(i) - i / 2), y0 = 14 * i + 5;
+        const x1 = i < N ? 196 + 28 * (rechts(i + 1) - (i + 1) / 2) : x0, y1 = i < N ? y0 + 14 : Math.min(hoehe(z[k]), 215);
+        const f = i < N ? a : Math.min(1, (s - N) / 2);
+        h += `<circle class="kugel-f" cx="${(x0 + (x1 - x0) * f).toFixed(1)}" cy="${(y0 + (y1 - y0) * f * f).toFixed(1)}" r="4"/>`;
+        return true;
+      });
+      $('g-fall').innerHTML = h;
+      if (neu) stapelZeichnen();
+    }
+  };
+})();
+
+// §5.11 Graph Schrägbild
+// x2 nach rechts und x3 nach oben mit 2 Kästchen je Einheit, x1 schräg nach vorn mit einer Kästchendiagonale je Einheit. Ursprung bei (140|168).
+// Gerade g: P(t) = (3 − t | 1 + t | t).
+PLOTS.schraeg = (() => {
+  const S = (a, b, c) => (140 + 56 * b - 28 * a) + ' ' + (168 - 56 * c + 28 * a);
+  return {
+    name: 'Schrägbild',
+    svg: () => '<path class="achse" d="M140 168H392 M384 162l8 6-8 6 M140 168V0 M134 8l6-8 6 8 M140 168L56 252 M56 241v11h11 ' +
+      'M196 163v10 M252 163v10 M308 163v10 M364 163v10 M135 112h10 M135 56h10 M107 196h10 M79 224h10"/>' +
+      '<text class="rechts" x="46" y="248">x₁</text><text x="372" y="192">x₂</text><text x="152" y="14">x₃</text>' +
+      '<text class="mitte" x="196" y="192">1</text><text class="rechts" x="128" y="117">1</text><text class="rechts" x="102" y="201">1</text>' +
+      `<path class="kurve" pathLength="1" d="M${S(3, 1, 0)} L${S(0.3, 3.7, 2.7)}"/><text class="t-f" x="352" y="46">g</text>` +
+      '<path class="zug" id="zug"/><circle class="punkt" id="punkt" r="6"/><text class="mu-t rechts" id="p-t">P</text>',
+    werte: wert('<i>t</i>', 'w1') + '<span>P(<b id="w2"></b> | <b id="w3"></b> | <b id="w4"></b>)</span>',
+    hinweis: BEWEGEN + 'Der Punkt P wandert auf der Geraden <i>g</i>. Der gestrichelte Koordinatenzug führt vom Ursprung in <i>x</i>₁‑, <i>x</i>₂‑ und <i>x</i>₃‑Richtung zu P.',
+    zeigen(anteil) {
+      const t = Math.round((0.3 + anteil * 2.2) * 10) / 10, a = 3 - t, b = 1 + t, P = S(a, b, t).split(' ');
+      setze('zug', {d: `M${S(0, 0, 0)} L${S(a, 0, 0)} L${S(a, b, 0)} L${S(a, b, t)}`});
+      setze('punkt', {cx: P[0], cy: P[1]}); setze('p-t', {x: P[0] - 12, y: P[1] - 8});
+      $('w1').textContent = zahl(t, 1); $('w2').textContent = zahl(a, 1); $('w3').textContent = zahl(b, 1); $('w4').textContent = zahl(t, 1);
+    }
+  };
+})();
+
+// §5.3 Lichtkegel
+// Folgt Maus oder Finger (Seitenkoordinaten). Ohne Eingabe wandert er langsam über den sichtbaren Bereich.
+let zielX = 0, zielY = 0, istX = 0, istY = 0, letzteEingabe = -1e9;
+function eingabe(x, y) { zielX = x; zielY = y; letzteEingabe = performance.now(); }
+function schleife(jetzt) {
+  if (!RUHIG && jetzt - letzteEingabe > 2500) {
+    const t = jetzt / 1000;
+    zielX = scrollX + innerWidth * (0.5 + 0.36 * Math.cos(t * 0.35));
+    zielY = scrollY + innerHeight * (0.42 + 0.26 * Math.sin(t * 0.53));
+  }
+  const k = RUHIG ? 1 : 0.13;
+  istX += (zielX - istX) * k; istY += (zielY - istY) * k;
+  const s = $('licht').style;
+  s.setProperty('--mx', istX.toFixed(1) + 'px'); s.setProperty('--my', istY.toFixed(1) + 'px');
+  plotZeigen((istX - scrollX) / innerWidth);
+  if (aktiverPlot && aktiverPlot.tick) aktiverPlot.tick(jetzt);
+  requestAnimationFrame(schleife);
+}
+
+// §5.4 Farbschema
+// Ohne Auswahl gilt das Farbschema des Geräts; die Auswahl wird unter „mathe-q-start-theme“ gespeichert.
+function farbschemaEinrichten() {
+  const knopf = $('theme'), geraet = matchMedia('(prefers-color-scheme: dark)'), wurzel = document.documentElement;
+  const dunkel = () => wurzel.dataset.theme ? wurzel.dataset.theme === 'dark' : geraet.matches;
+  const sonne = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>';
+  const mond = '<path d="M20 14a8 8 0 0 1-10-10 8.5 8.5 0 1 0 10 10Z"/>';
+  function zeigen() {
+    knopf.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24">' + (dunkel() ? sonne : mond) + '</svg>';
+    knopf.title = dunkel() ? 'Helles Farbschema aktivieren' : 'Dunkles Farbschema aktivieren';
+    knopf.setAttribute('aria-label', knopf.title);
+  }
+  knopf.addEventListener('click', () => {
+    wurzel.dataset.theme = dunkel() ? 'light' : 'dark';
+    try { localStorage.setItem('mathe-q-start-theme', wurzel.dataset.theme); } catch { /* Browserspeicher ist optional. */ }
+    zeigen();
+  });
+  geraet.addEventListener('change', zeigen);
+  zeigen();
+  knopf.hidden = false;
+}
+
+// §5.5 Ansichten
+// Ohne Angabe hinter # erscheint die Übersicht, mit #12.1 bis #13.2 das jeweilige Semester.
+function ansichtZeigen() {
+  const b = BEREICHE.find(x => x.id === decodeURIComponent(location.hash.slice(1)));
+  $('start').hidden = !!b; $('semester').hidden = !b;
+  if (b) {
+    $('sem-nr').textContent = b.id; $('sem-titel').innerHTML = b.titel;
+    $('sem-intro').textContent = b.tools.length ? 'Wählen Sie ein Lerntool zum Üben und Wiederholen.' : '';
+    plotAufbauen(b.plot);
+    kachelnBauen(b);
+  }
+  document.title = (b ? b.id + ' ' + b.titel.replace(/&shy;/g, '') + ' · ' : '') + 'Mathematik Q-Phase';
+  scrollTo(0, 0);
+  einrasten();
+}
+
+// §5.9 START
+document.addEventListener('DOMContentLoaded', () => {
+  farbschemaEinrichten();
+  felderBauen();
+  ansichtZeigen();
+  addEventListener('hashchange', ansichtZeigen);
+  addEventListener('resize', einrasten);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(einrasten);
+  istX = zielX = innerWidth * 0.72; istY = zielY = innerHeight * 0.3;
+  addEventListener('pointermove', e => eingabe(e.pageX, e.pageY), {passive: true});
+  addEventListener('pointerdown', e => eingabe(e.pageX, e.pageY), {passive: true});
+  addEventListener('touchmove', e => eingabe(e.touches[0].pageX, e.touches[0].pageY), {passive: true});
+  requestAnimationFrame(schleife);
+});
+</script>
+</body>
+</html>
